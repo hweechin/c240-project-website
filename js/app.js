@@ -93,23 +93,28 @@
         }
     }
 
-    // Tips toggling and generation
+    // Tips toggling and random tip generation (show one random tip)
     if (showTipsBtn && tipsList) {
         showTipsBtn.addEventListener('click', () => {
             const showing = !tipsList.hidden;
             if (showing) {
-                tipsList.hidden = true; showTipsBtn.textContent = 'View Wellbeing Tips';
+                tipsList.hidden = true;
+                showTipsBtn.textContent = 'View Wellbeing Tips';
             } else {
+                // choose a random tip
+                const idx = Math.floor(Math.random() * TIPS.length);
+                const tip = TIPS[idx];
                 tipsList.innerHTML = '';
-                TIPS.forEach(t => {
-                    const li = document.createElement('li');
-                    li.textContent = t;
-                    tipsList.appendChild(li);
-                });
-                tipsList.hidden = false; showTipsBtn.textContent = 'Hide Tips';
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsList.appendChild(li);
+                tipsList.hidden = false;
+                showTipsBtn.textContent = 'Hide Tip';
+                // smooth reveal and move into view
                 tipsList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
         });
+        // keyboard: Enter/Space on button already handled by browser
     }
 
     /* Theme (dark) */
