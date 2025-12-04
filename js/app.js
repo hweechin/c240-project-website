@@ -1,138 +1,119 @@
-// Simple zero-backend supportive chatbot
-(function(){
-  const chat = document.getElementById('chat');
-  const form = document.getElementById('chatForm');
-  const input = document.getElementById('input');
-  const sendBtn = document.getElementById('sendBtn');
+/* App behaviors for PeerSupportSite
+   - Mood selector (persists to localStorage)
+   - Show wellbeing tips (JS-generated)
+   - Lightweight accessibility and simple animations
+*/
+(function () {
+    const moodOptions = document.getElementById('moodOptions');
+    const moodMessage = document.getElementById('moodMessage');
+    const showTipsBtn = document.getElementById('showTips');
+    const tipsList = document.getElementById('tipsList');
 
-  const MAX_LENGTH = 600;
+    const TIPS = [
+        'Take a 5-minute breathing break: inhale slowly for 4, exhale for 6.',
+        'Try the 5-4-3-2-1 grounding exercise: name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste.',
+        'Break tasks into smaller steps and celebrate each small win.',
+        'Reach out to a friend or study buddy — sharing can make things feel lighter.',
+        'If feelings feel overwhelming, consider contacting campus counselling or a trusted person.'
+    ];
 
-  // Utility: escape HTML to prevent injection when rendering
-  function escapeHTML(s){
-    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
-  }
+    const MOOD_RESPONSES = {
+        calm: 'Nice — it sounds like you are feeling steady. Maintain small, positive routines.',
+        sad: 'I hear you. It can help to name one small thing that feels manageable right now.',
+        anxious: 'When anxiety rises, try a grounding exercise or slow breaths for a minute.',
+        stressed: 'Stress can build up. Short breaks and micro-rests can reduce pressure.',
+        neutral: 'Thanks for checking in. Small self-care steps can shift your day.'
+    };
 
-  // Save/load conversation to localStorage (autosave)
-  function saveConversation(){
-    const nodes = Array.from(chat.querySelectorAll('.message')).map(n=>({who:n.dataset.who,text:n.innerText}));
-    localStorage.setItem('peer:conv', JSON.stringify(nodes));
-  }
-  function loadConversation(){
-    const raw = localStorage.getItem('peer:conv');
-    if(!raw) return;
-    try{
-      const nodes = JSON.parse(raw);
-      nodes.forEach(n=>renderMessage(n.text,n.who,false));
-    }catch(e){console.warn(e)}
-  }
-
-  // Render message in UI
-  function renderMessage(text, who='bot', animate=true){
-    const el = document.createElement('div');
-    el.className = 'message ' + (who==='user'?'user':'bot');
-    el.dataset.who = who;
-    el.textContent = text;
-    if(animate) el.classList.add('new');
-    chat.appendChild(el);
-    // show animation
-    requestAnimationFrame(()=>{
-      if(animate) el.classList.add('show');
-      chat.scrollTop = chat.scrollHeight;
-    });
-    saveConversation();
-  }
-
-  // Basic supportive bot logic (no backend). Keep responses general and safe.
-  function botRespond(userText){
-    const text = userText.toLowerCase();
-    const responses = [];
-    if(/sad|down|depress|hopeless|miserable/.test(text)){
-      responses.push("I'm sorry you're feeling that way. That's really hard. It's okay to feel like this.");
-      responses.push("Would you like a grounding exercise or resources for talking to someone right now?");
-    } else if(/anx|nerv|worried|panic/.test(text)){
-      responses.push("It sounds like your mind is busy and tense. Try taking a slow breath with me: breathe in for 4, out for 6.");
-      responses.push("If you'd like, I can share calming techniques or campus support options.");
-    } else if(/stress|overwhelm|busy|burnout/.test(text)){
-      responses.push("You're doing your best in a lot of tough circumstances. Small breaks matter — what helps you recharge?");
-    } else if(/help|support|talk|counsel/.test(text)){
-      responses.push("If you want to talk to someone on campus, I can help you find the right resource. Would that help?");
-    } else if(/hello|hi|hey/.test(text)){
-      responses.push("Hi — I'm here to listen. How are you feeling today?");
-    } else if(text.trim()===''){
-      responses.push("No worries — take your time. Share a little when you're ready.");
-    } else {
-      responses.push("Thank you for sharing. I hear you. Can you tell me more, or would you like a gentle coping suggestion?");
+    function saveMood(mood) {
+        try { localStorage.setItem('peersupport:mood', mood); }
+        catch (e) { }
+    }
+    function loadMood() {
+        try { return localStorage.getItem('peersupport:mood'); }
+        catch (e) { return null }
     }
 
-    // Send responses one after another with a small typing delay
-    let i = 0;
-    function next(){
-      if(i >= responses.length) return;
-      const r = responses[i++];
-      // typing delay proportional to length
-      const delay = Math.min(1200 + r.length * 12, 2200);
-      sendTyping(true);
-      setTimeout(()=>{
-        sendTyping(false);
-        renderMessage(r,'bot',true);
-      }, delay);
-      setTimeout(next, delay + 300);
+    function setSelected(button) {
+        // clear previous
+        Array.from(moodOptions.querySelectorAll('.mood')).forEach(b => {
+            b.classList.remove('selected');
+            b.setAttribute('aria-pressed', 'false');
+        });
+        if (button) {
+            button.classList.add('selected');
+            button.setAttribute('aria-pressed', 'true');
+        }
     }
-    next();
-  }
 
-  // small typing indicator (accessible)
-  function sendTyping(show){
-    let el = document.querySelector('.typing');
-    if(show){
-      if(!el){
-        el = document.createElement('div');
-        el.className = 'message bot typing';
-        el.textContent = 'PeerSupportBot is typing…';
-        chat.appendChild(el);
-        chat.scrollTop = chat.scrollHeight;
-      }
-    } else {
-      if(el) el.remove();
+    function renderMoodMessage(mood) {
+        const text = MOOD_RESPONSES[mood] || '';
+        moodMessage.textContent = text;
     }
-  }
 
-  // Input validation and handling
-  form.addEventListener('submit', (e)=>{
-    e.preventDefault();
-    let val = input.value || '';
-    val = val.trim();
-    if(!val){
-      renderMessage('It can be hard to start — even a few words help.','bot');
-      input.value = '';
-      return;
+    // attach events to mood buttons
+    if (moodOptions) {
+        moodOptions.addEventListener('click', (e) => {
+            const btn = e.target.closest('.mood');
+            if (!btn) return;
+            const mood = btn.dataset.mood;
+            setSelected(btn);
+            renderMoodMessage(mood);
+            saveMood(mood);
+        });
+
+        // keyboard support
+        moodOptions.addEventListener('keydown', (e) => {
+            const focused = document.activeElement;
+            if (!focused.classList || !focused.classList.contains('mood')) return;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault(); const next = focused.nextElementSibling || moodOptions.firstElementChild; next.focus();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault(); const prev = focused.previousElementSibling || moodOptions.lastElementChild; prev.focus();
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault(); focused.click();
+            }
+        });
+
+        // restore mood
+        const prev = loadMood();
+        if (prev) {
+            const btn = moodOptions.querySelector(`.mood[data-mood="${prev}"]`);
+            if (btn) setSelected(btn), renderMoodMessage(prev);
+        }
     }
-    if(val.length > MAX_LENGTH){
-      renderMessage('That was a lot — try sending a shorter message (under 600 chars).','bot');
-      return;
+
+    // Tips toggling and generation
+    if (showTipsBtn && tipsList) {
+        showTipsBtn.addEventListener('click', () => {
+            const showing = !tipsList.hidden;
+            if (showing) {
+                tipsList.hidden = true; showTipsBtn.textContent = 'View Wellbeing Tips';
+            } else {
+                tipsList.innerHTML = '';
+                TIPS.forEach(t => {
+                    const li = document.createElement('li');
+                    li.textContent = t;
+                    tipsList.appendChild(li);
+                });
+                tipsList.hidden = false; showTipsBtn.textContent = 'Hide Tips';
+                tipsList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
     }
-    // render user message safely
-    renderMessage(val,'user');
-    input.value = '';
-    // small debounce to prevent rapid-fire
-    sendBtn.disabled = true;
-    setTimeout(()=>sendBtn.disabled=false, 700);
-    // bot responds
-    botRespond(val);
-  });
 
-  // accessibility: press Enter to send (Shift+Enter for newline)
-  input.addEventListener('keydown', (e)=>{
-    if(e.key === 'Enter' && !e.shiftKey){
-      e.preventDefault();
-      form.requestSubmit();
+    // lightweight reveal on scroll for cards
+    if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('reveal'); obs.unobserve(e.target); }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.card').forEach(c => obs.observe(c));
     }
-  });
 
-  // Load saved conversation
-  loadConversation();
-
-  // expose a small API for testing in console
-  window.PeerSupportBot = {renderMessage, botRespond, saveConversation};
+    // expose for debugging
+    window.PeerSupportSite = { TIPS, MOOD_RESPONSES };
 
 })();
+

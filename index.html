@@ -1,33 +1,66 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>PeerSupportBot — A Calming Peer Support Chat</title>
-  <link rel="stylesheet" href="css/styles.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>PeerSupportSite — Calm Student Wellbeing</title>
+    <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
-  <main class="app" id="app">
-    <header class="app-header">
-      <h1 class="title">PeerSupportBot</h1>
-      <p class="tagline">A calm space to share how you feel. I listen and offer gentle support.</p>
+    <header class="site-header" role="banner">
+        <div class="container header-inner">
+            <h1 class="site-title">PeerSupportSite</h1>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="resources.html">Resources</a>
+            </nav>
+        </div>
     </header>
 
-    <section class="chat-card" aria-live="polite">
-      <div id="chat" class="chat" role="log" aria-relevant="additions"></div>
-      <form id="chatForm" class="composer" autocomplete="off" aria-label="Send a message to PeerSupportBot">
-        <textarea id="input" class="input" rows="2" placeholder="Share a little — I'm listening..." aria-label="Message input"></textarea>
-        <div class="controls">
-          <button id="sendBtn" class="btn" type="submit">Send</button>
-        </div>
-      </form>
-    </section>
+    <main class="container main" id="main">
+        <section class="hero">
+            <h2>Welcome — a calm, supportive place to reflect</h2>
+            <p class="lead">Take a moment to ground yourself. Choose how you feel below and explore simple wellbeing
+                tips.</p>
+        </section>
 
-    <footer class="notes">
-      <p>Not a replacement for professional help. For urgent support, contact local emergency services or campus counseling.</p>
-    </footer>
-  </main>
+        <section class="card mood-card" aria-labelledby="moodLabel">
+            <h3 id="moodLabel">How are you feeling right now?</h3>
+            <div class="mood-options" id="moodOptions" role="radiogroup" aria-label="Mood selector">
+                <button class="mood" data-mood="calm">Calm</button>
+                <button class="mood" data-mood="sad">Sad</button>
+                <button class="mood" data-mood="anxious">Anxious</button>
+                <button class="mood" data-mood="stressed">Stressed</button>
+                <button class="mood" data-mood="neutral">Neutral</button>
+            </div>
+            <div id="moodMessage" class="mood-message" aria-live="polite"></div>
+        </section>
 
-  <script src="js/app.js" defer></script>
+        <section class="card tips-card" id="tipsCard">
+            <h3>Wellbeing Tips</h3>
+            <p>Small practices can make a difference. Click the button to reveal evidence-based tips.</p>
+            <button id="showTips" class="btn">View Wellbeing Tips</button>
+            <ul id="tipsList" class="tips-list" hidden></ul>
+        </section>
+
+        <section class="card quick-links">
+            <h3>Quick Actions</h3>
+            <div class="actions">
+                <a class="btn ghost" href="resources.html">Find Support Resources</a>
+                <a class="btn ghost" href="about.html">About Emotional Wellness</a>
+            </div>
+        </section>
+
+        <footer class="site-footer">
+            <p>Not a replacement for professional care. If you are in crisis, contact local emergency services or campus
+                counselling immediately.</p>
+        </footer>
+    </main>
+
+    <script src="js/app.js" defer></script>
 </body>
+
 </html>
