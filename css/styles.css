@@ -237,6 +237,56 @@ body {
     align-items: center
 }
 
+/* Site navigation */
+.site-nav {
+    display: flex;
+    gap: 16px;
+    align-items: center
+}
+
+.site-nav a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 6px 8px;
+    border-radius: 8px
+}
+
+.site-nav a:focus {
+    outline: 2px solid rgba(10, 132, 160, 0.18)
+}
+
+.nav-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    padding: 6px 8px;
+    cursor: pointer
+}
+
+@media(max-width:900px) {
+    .site-nav {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        background: var(--card);
+        position: absolute;
+        top: 64px;
+        right: 18px;
+        padding: 12px;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px rgba(13, 38, 46, 0.08)
+    }
+
+    .site-nav.open {
+        display: flex
+    }
+
+    .nav-toggle {
+        display: inline-flex
+    }
+}
+
 /* Journal/history */
 .journal {
     margin-top: 12px
@@ -452,12 +502,24 @@ body {
 }
 
 /* Make buttons and links use brand accent */
-.btn{background:var(--accent)}
-.btn.ghost{background:transparent;border:1px solid rgba(9,32,41,0.06);color:var(--accent)}
+.btn {
+    background: var(--accent)
+}
 
-@media (max-width:900px){
-    .hero-inner{flex-direction:column}
-    .grid{grid-template-columns:1fr}
+.btn.ghost {
+    background: transparent;
+    border: 1px solid rgba(9, 32, 41, 0.06);
+    color: var(--accent)
+}
+
+@media (max-width:900px) {
+    .hero-inner {
+        flex-direction: column
+    }
+
+    .grid {
+        grid-template-columns: 1fr
+    }
 }
 
 /* Mobile-friendly adjustments */

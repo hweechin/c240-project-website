@@ -9,6 +9,23 @@
 </head>
 
 <body>
+    <header class="site-header" role="banner">
+        <div class="container header-inner">
+            <h1 class="site-title"><a href="index.html">PeerSupportSite</a></h1>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="resources.html">Resources</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+            <div class="header-actions">
+                <button id="breathBtn" class="btn ghost" aria-controls="breathModal">Breathing</button>
+                <button id="themeToggle" class="btn" aria-pressed="false">Dark</button>
+                <button id="navToggle" class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+            </div>
+        </div>
+    </header>
+
     <main class="container main" id="main">
         <!-- Professional hero section (clean healthcare style) -->
         <section class="hero hero-pro">
@@ -114,23 +131,6 @@
             <p>Not a replacement for professional care. If you are in crisis, contact local emergency services or campus
                 counselling immediately.</p>
         </footer>
-    </main>
-    <p class="lead">Add a short encouraging message to inspire other students.</p>
-    <ul id="quotesList" class="quotes-list" aria-live="polite"></ul>
-    <form id="quoteForm" class="small-form" aria-label="Add a quote">
-        <input id="quoteName" type="text" placeholder="Name (optional)" aria-label="Name">
-        <input id="quoteText" type="text" placeholder="Write an encouraging quote (max 140 chars)" maxlength="140"
-            aria-label="Quote">
-        <div class="form-actions">
-            <button id="addQuote" class="btn">Post Quote</button>
-        </div>
-    </form>
-    </section>
-
-    <footer class="site-footer">
-        <p>Not a replacement for professional care. If you are in crisis, contact local emergency services or campus
-            counselling immediately.</p>
-    </footer>
     </main>
 
     <script src="js/app.js" defer></script>

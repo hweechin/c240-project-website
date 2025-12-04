@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Contact / Consultation — PeerSupportSite</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <h1 class="site-title"><a href="index.html">PeerSupportSite</a></h1>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="resources.html">Resources</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main">
+        <section class="hero">
+            <h2>Contact & Consultation</h2>
+            <p class="lead">Use this form to send a message to the student support team. This is a static demo — no
+                messages are sent unless you wire a backend.</p>
+        </section>
+
+        <section class="card">
+            <h3>Send a message</h3>
+            <form id="contactForm" class="small-form">
+                <label for="cname">Name (optional)</label>
+                <input id="cname" name="name" type="text" placeholder="Your name">
+
+                <label for="cemail">Email (optional)</label>
+                <input id="cemail" name="email" type="email" placeholder="you@school.edu">
+
+                <label for="cmessage">Message</label>
+                <textarea id="cmessage" name="message" rows="6" placeholder="How can we help?" required></textarea>
+
+                <div class="form-actions">
+                    <button id="sendContact" class="btn">Prepare Message</button>
+                </div>
+            </form>
+            <p class="muted">This demo doesn't send email. I can show a secure serverless example if you want to connect
+                it.</p>
+        </section>
+
+    </main>
+
+    <script>
+        // Client-side form prepare: show JSON in console and offer copy
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('cname').value,
+                email: document.getElementById('cemail').value,
+                message: document.getElementById('cmessage').value,
+                when: new Date().toISOString()
+            };
+            console.log('Prepared contact message:', data);
+            alert('Message prepared locally. See console for JSON.');
+        });
+    </script>
+</body>
+
+</html>

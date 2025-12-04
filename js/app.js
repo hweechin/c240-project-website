@@ -9,6 +9,8 @@
     const showTipsBtn = document.getElementById('showTips');
     const tipsList = document.getElementById('tipsList');
     const themeToggle = document.getElementById('themeToggle');
+    const navToggle = document.getElementById('navToggle');
+    const siteNav = document.querySelector('.site-nav');
     const journalInput = document.getElementById('journalInput');
     const saveEntry = document.getElementById('saveEntry');
     const moodHistory = document.getElementById('moodHistory');
@@ -115,6 +117,18 @@
             }
         });
         // keyboard: Enter/Space on button already handled by browser
+    }
+
+    // Mobile nav toggle
+    if (navToggle && siteNav) {
+        navToggle.addEventListener('click', () => {
+            const open = siteNav.classList.toggle('open');
+            navToggle.setAttribute('aria-expanded', String(open));
+        });
+        // close menu when a nav link is clicked
+        siteNav.addEventListener('click', (e) => { if (e.target.tagName === 'A') { siteNav.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); } });
+        // close on escape
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { siteNav.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); } });
     }
 
     /* Theme (dark) */
