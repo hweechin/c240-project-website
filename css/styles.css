@@ -1,0 +1,60 @@
+:root{
+  --bg:#fffaf6; /* soft warm background */
+  --card:#fff; /* chat card */
+  --muted:#6b6b6b;
+  --accent:#6aa7a1; /* calming teal */
+  --accent-2:#f5c6aa; /* soft peach */
+  --accent-3:#cdb4db; /* gentle lavender */
+  --success:#4caf50;
+  --danger:#e05d5d;
+  --radius:14px;
+  --max-width:720px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Inter,Segoe UI,system-ui,-apple-system,Arial, sans-serif;
+  background:linear-gradient(180deg,var(--bg),#fff);
+  color:#123;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:32px;
+}
+
+.app{width:100%;max-width:var(--max-width)}
+.app-header{margin-bottom:18px;text-align:left}
+.title{font-size:1.6rem;margin:0;color:var(--accent-3)}
+.tagline{margin:6px 0 0;color:var(--muted)}
+
+.chat-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  box-shadow:0 8px 30px rgba(18,18,18,0.08);
+  overflow:hidden;
+  padding:18px;
+}
+.chat{min-height:300px;max-height:60vh;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:10px}
+
+.message{max-width:78%;padding:10px 14px;border-radius:12px;line-height:1.36}
+.message.user{align-self:flex-end;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+.message.bot{align-self:flex-start;background:#f3f6f7;color:#123;border:1px solid rgba(18,18,18,0.04)}
+.meta{font-size:0.78rem;color:var(--muted);margin-top:6px}
+
+.composer{display:flex;gap:8px;margin-top:12px}
+.input{flex:1;border-radius:10px;border:1px solid #e6e6e6;padding:10px 12px;font-size:1rem;resize:none}
+.controls{display:flex;align-items:center}
+.btn{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer}
+.btn:disabled{opacity:0.6;cursor:not-allowed}
+
+.notes{margin-top:12px;font-size:0.85rem;color:var(--muted)}
+
+@media (prefers-reduced-motion: no-preference){
+  .message{transition:transform .18s ease,opacity .18s ease}
+  .message.new{transform:translateY(6px);opacity:0}
+  .message.new.show{transform:none;opacity:1}
+}
