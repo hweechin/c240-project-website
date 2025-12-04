@@ -167,6 +167,71 @@
     if (clearHistory) { clearHistory.addEventListener('click', () => { localStorage.removeItem('peersupport:journal'); renderHistory(); }); }
     renderHistory();
 
+    /* Testimonials (student stories) and Quotes (micro-blog) */
+    const testimonialsList = document.getElementById('testimonialsList');
+    const testimonialForm = document.getElementById('testimonialForm');
+    const addTestimonialBtn = document.getElementById('addTestimonial');
+    const testName = document.getElementById('testName');
+    const testText = document.getElementById('testText');
+
+    const quotesListEl = document.getElementById('quotesList');
+    const quoteForm = document.getElementById('quoteForm');
+    const addQuoteBtn = document.getElementById('addQuote');
+    const quoteName = document.getElementById('quoteName');
+    const quoteText = document.getElementById('quoteText');
+
+    function loadTestimonials() { try { const raw = localStorage.getItem('peersupport:testimonials'); return raw ? JSON.parse(raw) : []; } catch (e) { return [] } }
+    function saveTestimonials(arr) { try { localStorage.setItem('peersupport:testimonials', JSON.stringify(arr)); } catch (e) { } }
+    function loadQuotes() { try { const raw = localStorage.getItem('peersupport:quotes'); return raw ? JSON.parse(raw) : []; } catch (e) { return [] } }
+    function saveQuotes(arr) { try { localStorage.setItem('peersupport:quotes', JSON.stringify(arr)); } catch (e) { } }
+
+    function createAvatar(name) {
+        const initial = (name || '').trim().charAt(0).toUpperCase() || '?';
+        const el = document.createElement('div'); el.className = 'avatar'; el.textContent = initial; return el;
+    }
+
+    function renderTestimonialItem(item) {
+        const li = document.createElement('li'); li.className = 'testimonial';
+        const avatar = createAvatar(item.name);
+        const body = document.createElement('div'); body.className = 'body';
+        const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = `${item.name ? item.name : 'Anonymous'} — ${new Date(item.when).toLocaleDateString()}`;
+        const p = document.createElement('div'); p.textContent = item.text;
+        body.appendChild(meta); body.appendChild(p);
+        li.appendChild(avatar); li.appendChild(body);
+        return li;
+    }
+
+    function renderQuoteItem(item) {
+        const li = document.createElement('li'); li.className = 'quote';
+        const avatar = createAvatar(item.name);
+        const body = document.createElement('div'); body.className = 'body';
+        const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = `${item.name ? item.name : 'Anonymous'} — ${new Date(item.when).toLocaleDateString()}`;
+        const p = document.createElement('div'); p.textContent = item.text;
+        body.appendChild(meta); body.appendChild(p);
+        li.appendChild(avatar); li.appendChild(body);
+        return li;
+    }
+
+    function renderTestimonials() {
+        if (!testimonialsList) return;
+        const arr = loadTestimonials(); testimonialsList.innerHTML = '';
+        arr.slice().reverse().forEach(it => testimonialsList.appendChild(renderTestimonialItem(it)));
+    }
+    function renderQuotes() {
+        if (!quotesListEl) return;
+        const arr = loadQuotes(); quotesListEl.innerHTML = '';
+        arr.slice().reverse().forEach(it => quotesListEl.appendChild(renderQuoteItem(it)));
+    }
+
+    if (addTestimonialBtn && testimonialForm) {
+        testimonialForm.addEventListener('submit', (e) => { e.preventDefault(); const name = (testName.value || '').trim(); const text = (testText.value || '').trim(); if (!text) return; if (text.length > 600) return alert('Please shorten your testimonial to under 600 characters.'); const arr = loadTestimonials(); arr.push({ when: new Date().toISOString(), name: name || 'Anonymous', text }); saveTestimonials(arr); testText.value = ''; testName.value = ''; renderTestimonials(); });
+    }
+    if (addQuoteBtn && quoteForm) {
+        quoteForm.addEventListener('submit', (e) => { e.preventDefault(); const name = (quoteName.value || '').trim(); const text = (quoteText.value || '').trim(); if (!text) return; if (text.length > 140) return alert('Quote too long (max 140 characters).'); const arr = loadQuotes(); arr.push({ when: new Date().toISOString(), name: name || 'Anonymous', text }); saveQuotes(arr); quoteText.value = ''; quoteName.value = ''; renderQuotes(); });
+    }
+
+    renderTestimonials(); renderQuotes();
+
     /* Guided breathing */
     let breathTimer = null;
     let breathPhase = 0;

@@ -69,6 +69,34 @@
             </div>
         </section>
 
+        <section class="card testimonials-card">
+            <h3>Student Stories</h3>
+            <p class="lead">Short testimonials from students who found this space helpful.</p>
+            <ul id="testimonialsList" class="testimonials-list" aria-live="polite"></ul>
+            <form id="testimonialForm" class="small-form" aria-label="Add a testimonial">
+                <input id="testName" type="text" placeholder="Your name (optional)" aria-label="Name">
+                <textarea id="testText" rows="3" placeholder="How did this site help you?" maxlength="600"
+                    aria-label="Testimonial"></textarea>
+                <div class="form-actions">
+                    <button id="addTestimonial" class="btn">Share Story</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card blog-card">
+            <h3>Encouraging Quotes</h3>
+            <p class="lead">Add a short encouraging message to inspire other students.</p>
+            <ul id="quotesList" class="quotes-list" aria-live="polite"></ul>
+            <form id="quoteForm" class="small-form" aria-label="Add a quote">
+                <input id="quoteName" type="text" placeholder="Name (optional)" aria-label="Name">
+                <input id="quoteText" type="text" placeholder="Write an encouraging quote (max 140 chars)"
+                    maxlength="140" aria-label="Quote">
+                <div class="form-actions">
+                    <button id="addQuote" class="btn">Post Quote</button>
+                </div>
+            </form>
+        </section>
+
         <footer class="site-footer">
             <p>Not a replacement for professional care. If you are in crisis, contact local emergency services or campus
                 counselling immediately.</p>

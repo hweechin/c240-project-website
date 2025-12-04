@@ -312,3 +312,93 @@ body {
     background: #04202b;
     border: 1px solid rgba(255, 255, 255, 0.03)
 }
+
+/* Testimonials & Quotes */
+.testimonials-list,
+.quotes-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0
+}
+
+.testimonial,
+.quote {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(250, 250, 250, 1), #fff);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    align-items: flex-start;
+    margin-bottom: 10px
+}
+
+.avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-3))
+}
+
+.testimonial .body,
+.quote .body {
+    flex: 1
+}
+
+.testimonial .meta,
+.quote .meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px
+}
+
+.small-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px
+}
+
+.small-form input[type="text"],
+.small-form textarea {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #e6e6e6
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end
+}
+
+.dark .testimonial,
+.dark .quote {
+    background: #05141a;
+    border: 1px solid rgba(255, 255, 255, 0.03)
+}
+
+/* Improve general spacing for a neat layout */
+.container {
+    padding: 28px
+}
+
+.card {
+    padding: 20px
+}
+
+.site-title {
+    font-size: 1.1rem
+}
+
+.hero h2 {
+    font-size: 1.4rem
+}
+
+.lead {
+    margin-bottom: 8px
+}
