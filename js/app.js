@@ -8,6 +8,16 @@
     const moodMessage = document.getElementById('moodMessage');
     const showTipsBtn = document.getElementById('showTips');
     const tipsList = document.getElementById('tipsList');
+    const themeToggle = document.getElementById('themeToggle');
+    const journalInput = document.getElementById('journalInput');
+    const saveEntry = document.getElementById('saveEntry');
+    const moodHistory = document.getElementById('moodHistory');
+    const clearHistory = document.getElementById('clearHistory');
+    const breathBtn = document.getElementById('breathBtn');
+    const breathModal = document.getElementById('breathModal');
+    const breathText = document.getElementById('breathText');
+    const breathCounter = document.getElementById('breathCounter');
+    const stopBreath = document.getElementById('stopBreath');
 
     const TIPS = [
         'Take a 5-minute breathing break: inhale slowly for 4, exhale for 6.',
@@ -102,6 +112,89 @@
         });
     }
 
+    /* Theme (dark) */
+    function saveTheme(t) {
+        try { localStorage.setItem('peersupport:theme', t); } catch (e) { }
+    }
+    function loadTheme() { try { return localStorage.getItem('peersupport:theme'); } catch (e) { return null } }
+    function applyTheme(t) {
+        const on = t === 'dark';
+        document.documentElement.classList.toggle('dark', on);
+        if (themeToggle) themeToggle.setAttribute('aria-pressed', String(on));
+    }
+    if (themeToggle) {
+        const saved = loadTheme();
+        applyTheme(saved || 'light');
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            saveTheme(isDark ? 'dark' : 'light');
+            themeToggle.setAttribute('aria-pressed', String(isDark));
+        });
+    }
+
+    /* Journal / history */
+    function loadJournal() {
+        try { const raw = localStorage.getItem('peersupport:journal'); if (!raw) return []; return JSON.parse(raw); } catch (e) { return [] }
+    }
+    function saveJournal(arr) {
+        try { localStorage.setItem('peersupport:journal', JSON.stringify(arr)); } catch (e) { }
+    }
+    function renderHistory() {
+        if (!moodHistory) return;
+        const items = loadJournal();
+        moodHistory.innerHTML = '';
+        items.slice().reverse().forEach(it => {
+            const li = document.createElement('li');
+            const t = document.createElement('time'); t.textContent = new Date(it.when).toLocaleString();
+            li.appendChild(t);
+            const p = document.createElement('div'); p.textContent = `${it.mood ? '[' + it.mood + '] ' : ''}${it.note || ''}`;
+            li.appendChild(p);
+            moodHistory.appendChild(li);
+        });
+    }
+    if (saveEntry) {
+        saveEntry.addEventListener('click', () => {
+            const note = (journalInput && journalInput.value || '').trim();
+            const selected = moodOptions && moodOptions.querySelector('.mood.selected');
+            const mood = selected ? selected.dataset.mood : 'unspecified';
+            const arr = loadJournal();
+            arr.push({ when: new Date().toISOString(), mood, note });
+            // keep only recent 60
+            if (arr.length > 60) arr.splice(0, arr.length - 60);
+            saveJournal(arr); renderHistory(); if (journalInput) journalInput.value = '';
+        });
+    }
+    if (clearHistory) { clearHistory.addEventListener('click', () => { localStorage.removeItem('peersupport:journal'); renderHistory(); }); }
+    renderHistory();
+
+    /* Guided breathing */
+    let breathTimer = null;
+    let breathPhase = 0;
+    const BREATH_STEPS = [{ label: 'Breathe in', seconds: 4 }, { label: 'Breathe out', seconds: 6 }];
+    const BREATH_CYCLES = 4;
+    function showModal(show) { if (!breathModal) return; breathModal.setAttribute('aria-hidden', String(!show)); }
+    function stopBreathingRoutine() { if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; } showModal(false); breathCounter.textContent = ''; breathText.textContent = ''; }
+    function startBreathing() {
+        if (!breathModal) return; showModal(true); breathPhase = 0; let cycle = 0;
+        function step() {
+            const s = BREATH_STEPS[breathPhase % BREATH_STEPS.length];
+            breathText.textContent = s.label;
+            let sec = s.seconds;
+            breathCounter.textContent = sec;
+            function tick() {
+                sec -= 1; if (sec >= 0) { breathCounter.textContent = sec; breathTimer = setTimeout(tick, 1000); } else {
+                    breathPhase += 1; if (breathPhase % BREATH_STEPS.length === 0) cycle += 1;
+                    if (cycle >= BREATH_CYCLES) { stopBreathingRoutine(); } else { step(); }
+                }
+            }
+            breathTimer = setTimeout(tick, 1000);
+        }
+        step();
+    }
+    if (breathBtn) { breathBtn.addEventListener('click', () => startBreathing()); }
+    if (stopBreath) { stopBreath.addEventListener('click', () => stopBreathingRoutine()); }
+    if (breathModal) { breathModal.addEventListener('click', (e) => { if (e.target === breathModal) stopBreathingRoutine(); }); }
+
     // lightweight reveal on scroll for cards
     if ('IntersectionObserver' in window) {
         const obs = new IntersectionObserver((entries) => {
@@ -112,8 +205,8 @@
         document.querySelectorAll('.card').forEach(c => obs.observe(c));
     }
 
-    // expose for debugging
-    window.PeerSupportSite = { TIPS, MOOD_RESPONSES };
+    // expose for debugging and small API
+    window.PeerSupportSite = { TIPS, MOOD_RESPONSES, startBreathing, stopBreathingRoutine, renderHistory };
 
 })();
 

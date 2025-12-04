@@ -17,6 +17,10 @@
                 <a href="about.html">About</a>
                 <a href="resources.html">Resources</a>
             </nav>
+            <div class="header-actions">
+                <button id="breathBtn" class="btn ghost" aria-controls="breathModal">Breathing</button>
+                <button id="themeToggle" class="btn" aria-pressed="false">Dark</button>
+            </div>
         </div>
     </header>
 
@@ -37,6 +41,17 @@
                 <button class="mood" data-mood="neutral">Neutral</button>
             </div>
             <div id="moodMessage" class="mood-message" aria-live="polite"></div>
+            <div class="journal">
+                <label for="journalInput">Write a short note (optional)</label>
+                <textarea id="journalInput" rows="3" placeholder="A sentence or two..."
+                    aria-label="Journal entry"></textarea>
+                <div class="journal-actions">
+                    <button id="saveEntry" class="btn">Save Entry</button>
+                    <button id="clearHistory" class="btn ghost">Clear History</button>
+                </div>
+                <h4>Recent entries</h4>
+                <ul id="moodHistory" class="history-list" aria-live="polite"></ul>
+            </div>
         </section>
 
         <section class="card tips-card" id="tipsCard">
@@ -61,6 +76,19 @@
     </main>
 
     <script src="js/app.js" defer></script>
+
+    <!-- Breathing modal -->
+    <div id="breathModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true"
+        aria-labelledby="breathTitle">
+        <div class="modal-content">
+            <h3 id="breathTitle">Guided Breathing</h3>
+            <p id="breathText" class="breath-text">Follow the prompts below.</p>
+            <div id="breathCounter" class="breath-counter" aria-live="polite"></div>
+            <div class="modal-actions">
+                <button id="stopBreath" class="btn ghost">Stop</button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>
