@@ -551,3 +551,63 @@ body {
         font-size: 1rem;
     }
 }
+
+/* Toast notifications */
+.toast-container {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1200;
+    max-width: calc(100% - 40px);
+    align-items: flex-end;
+}
+
+.toast {
+    background: var(--card);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(13, 38, 46, 0.12);
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.toast .msg {
+    font-size: 0.95rem;
+    color: var(--text);
+}
+
+.toast .undo {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+.toast .close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 6px;
+}
+
+@media (max-width:600px) {
+    .toast-container {
+        left: 12px;
+        right: 12px;
+        align-items: stretch;
+    }
+
+    .toast {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

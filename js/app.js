@@ -20,6 +20,8 @@
     const breathText = document.getElementById('breathText');
     const breathCounter = document.getElementById('breathCounter');
     const stopBreath = document.getElementById('stopBreath');
+    const exportBtn = document.getElementById('exportData');
+    const importInput = document.getElementById('importData');
 
     const TIPS = [
         'Take a 5-minute breathing break: inhale slowly for 4, exhale for 6.',
@@ -36,6 +38,31 @@
         stressed: 'Stress can build up. Short breaks and micro-rests can reduce pressure.',
         neutral: 'Thanks for checking in. Small self-care steps can shift your day.'
     };
+
+    /* Toast / temporary messages + undo support */
+    const toastContainer = document.getElementById('toastContainer');
+    function showToast(message, opts = {}) {
+        if (!toastContainer) {
+            // fallback
+            try { alert(message); } catch (e) { console.log(message); }
+            return;
+        }
+        const ttl = opts.ttl || 7000;
+        const toast = document.createElement('div'); toast.className = 'toast';
+        const msg = document.createElement('div'); msg.className = 'msg'; msg.textContent = message;
+        toast.appendChild(msg);
+        if (opts.actionLabel && typeof opts.action === 'function') {
+            const btn = document.createElement('button'); btn.className = 'undo'; btn.textContent = opts.actionLabel;
+            btn.addEventListener('click', () => { try { opts.action(); } catch (e) { /* ignore */ } finally { toast.remove(); } });
+            toast.appendChild(btn);
+        }
+        const close = document.createElement('button'); close.className = 'close'; close.innerHTML = '✕';
+        close.addEventListener('click', () => toast.remove());
+        toast.appendChild(close);
+        toastContainer.appendChild(toast);
+        if (ttl > 0) setTimeout(() => { try { toast.remove(); } catch (e) { } }, ttl);
+        return toast;
+    }
 
     function saveMood(mood) {
         try { localStorage.setItem('peersupport:mood', mood); }
@@ -180,10 +207,33 @@
             arr.push({ when: new Date().toISOString(), mood, note });
             // keep only recent 60
             if (arr.length > 60) arr.splice(0, arr.length - 60);
-            saveJournal(arr); renderHistory(); if (journalInput) journalInput.value = '';
+            saveJournal(arr);
+            renderHistory();
+            if (journalInput) journalInput.value = '';
+            showToast('Entry saved', { ttl: 3000 });
         });
     }
-    if (clearHistory) { clearHistory.addEventListener('click', () => { localStorage.removeItem('peersupport:journal'); renderHistory(); }); }
+    // Undoable clear for journal
+    let lastClearedJournal = null;
+    let lastClearedTimer = null;
+    if (clearHistory) {
+        clearHistory.addEventListener('click', () => {
+            const arr = loadJournal();
+            if (!arr || !arr.length) { showToast('No entries to clear', { ttl: 2500 }); return; }
+            // backup
+            lastClearedJournal = arr.slice();
+            saveJournal([]);
+            renderHistory();
+            // offer undo
+            if (lastClearedTimer) { clearTimeout(lastClearedTimer); lastClearedTimer = null; }
+            lastClearedTimer = setTimeout(() => { lastClearedJournal = null; lastClearedTimer = null; }, 8000);
+            showToast('History cleared', {
+                actionLabel: 'Undo', action: () => {
+                    if (lastClearedJournal) { saveJournal(lastClearedJournal); renderHistory(); lastClearedJournal = null; if (lastClearedTimer) { clearTimeout(lastClearedTimer); lastClearedTimer = null; } showToast('History restored', { ttl: 3000 }); }
+                }, ttl: 8000
+            });
+        });
+    }
     renderHistory();
 
     /* Testimonials (student stories) and Quotes (micro-blog) */
@@ -243,10 +293,34 @@
     }
 
     if (addTestimonialBtn && testimonialForm) {
-        testimonialForm.addEventListener('submit', (e) => { e.preventDefault(); const name = (testName.value || '').trim(); const text = (testText.value || '').trim(); if (!text) return; if (text.length > 600) return alert('Please shorten your testimonial to under 600 characters.'); const arr = loadTestimonials(); arr.push({ when: new Date().toISOString(), name: name || 'Anonymous', text }); saveTestimonials(arr); testText.value = ''; testName.value = ''; renderTestimonials(); });
+        testimonialForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = (testName.value || '').trim();
+            const text = (testText.value || '').trim();
+            if (!text) { showToast('Please enter a short message', { ttl: 2500 }); return; }
+            if (text.length > 600) { showToast('Please shorten your testimonial to under 600 characters.', { ttl: 3500 }); return; }
+            const arr = loadTestimonials(); arr.push({ when: new Date().toISOString(), name: name || 'Anonymous', text });
+            saveTestimonials(arr);
+            testText.value = '';
+            testName.value = '';
+            renderTestimonials();
+            showToast('Thank you — story shared', { ttl: 3500 });
+        });
     }
     if (addQuoteBtn && quoteForm) {
-        quoteForm.addEventListener('submit', (e) => { e.preventDefault(); const name = (quoteName.value || '').trim(); const text = (quoteText.value || '').trim(); if (!text) return; if (text.length > 140) return alert('Quote too long (max 140 characters).'); const arr = loadQuotes(); arr.push({ when: new Date().toISOString(), name: name || 'Anonymous', text }); saveQuotes(arr); quoteText.value = ''; quoteName.value = ''; renderQuotes(); });
+        quoteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = (quoteName.value || '').trim();
+            const text = (quoteText.value || '').trim();
+            if (!text) { showToast('Please enter a quote', { ttl: 2500 }); return; }
+            if (text.length > 140) { showToast('Quote too long (max 140 characters).', { ttl: 3500 }); return; }
+            const arr = loadQuotes(); arr.push({ when: new Date().toISOString(), name: name || 'Anonymous', text });
+            saveQuotes(arr);
+            quoteText.value = '';
+            quoteName.value = '';
+            renderQuotes();
+            showToast('Quote posted', { ttl: 3000 });
+        });
     }
 
     renderTestimonials(); renderQuotes();
@@ -257,7 +331,7 @@
     const BREATH_STEPS = [{ label: 'Breathe in', seconds: 4 }, { label: 'Breathe out', seconds: 6 }];
     const BREATH_CYCLES = 4;
     function showModal(show) { if (!breathModal) return; breathModal.setAttribute('aria-hidden', String(!show)); }
-    function stopBreathingRoutine() { if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; } showModal(false); breathCounter.textContent = ''; breathText.textContent = ''; }
+    function stopBreathingRoutine() { if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; } showModal(false); if (breathCounter) breathCounter.textContent = ''; if (breathText) breathText.textContent = ''; }
     function startBreathing() {
         if (!breathModal) return; showModal(true); breathPhase = 0; let cycle = 0;
         function step() {
@@ -278,6 +352,68 @@
     if (breathBtn) { breathBtn.addEventListener('click', () => startBreathing()); }
     if (stopBreath) { stopBreath.addEventListener('click', () => stopBreathingRoutine()); }
     if (breathModal) { breathModal.addEventListener('click', (e) => { if (e.target === breathModal) stopBreathingRoutine(); }); }
+
+    // ensure breathing timer is cleared on page unload to avoid orphaned timers
+    window.addEventListener('beforeunload', () => { if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; } });
+
+    // Export / Import user data (local only). Keys: journal, testimonials, quotes, mood, theme
+    function gatherExport() {
+        return {
+            mood: loadMood(),
+            theme: loadTheme(),
+            journal: loadJournal(),
+            testimonials: loadTestimonials(),
+            quotes: loadQuotes(),
+            exportedAt: new Date().toISOString()
+        };
+    }
+    function doExport() {
+        try {
+            const data = gatherExport();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `peersupportsite-export-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Export downloaded', { ttl: 3000 });
+        } catch (err) { showToast('Export failed: ' + (err && err.message)); }
+    }
+
+    function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const obj = JSON.parse(String(e.target.result || 'null'));
+                if (!obj) { showToast('Imported file appears empty or invalid.'); return; }
+                const proceed = confirm('Importing will overwrite local entries for journal, testimonials, quotes, mood and theme. Proceed?');
+                if (!proceed) return;
+                if (obj.journal) saveJournal(obj.journal);
+                if (obj.testimonials) saveTestimonials(obj.testimonials);
+                if (obj.quotes) saveQuotes(obj.quotes);
+                if (obj.mood) saveMood(obj.mood);
+                if (obj.theme) { saveTheme(obj.theme); applyTheme(obj.theme); }
+                renderHistory(); renderTestimonials(); renderQuotes();
+                // restore selected mood visually
+                try {
+                    const prev = loadMood();
+                    if (prev && moodOptions) {
+                        const btn = moodOptions.querySelector(`.mood[data-mood="${prev}"]`);
+                        if (btn) setSelected(btn), renderMoodMessage(prev);
+                    }
+                } catch (er) { }
+                showToast('Import complete', { ttl: 3500 });
+            } catch (err) { showToast('Import failed: ' + (err && err.message)); }
+        };
+        reader.readAsText(file);
+    }
+
+    if (exportBtn) { exportBtn.addEventListener('click', doExport); }
+    if (importInput) { importInput.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) handleImportFile(f); e.target.value = ''; }); }
 
     // lightweight reveal on scroll for cards
     if ('IntersectionObserver' in window) {

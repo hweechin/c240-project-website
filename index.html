@@ -107,7 +107,7 @@
                     <h4>Wellbeing Tip</h4>
                     <p>Small practices can make a difference. Click the button to reveal a short tip.</p>
                     <button id="showTips" class="btn">View Wellbeing Tips</button>
-                    <ul id="tipsList" class="tips-list" hidden></ul>
+                    <ul id="tipsList" class="tips-list" hidden aria-live="polite" role="status"></ul>
                 </section>
 
                 <section class="card quick-links">
@@ -115,6 +115,19 @@
                     <div class="actions">
                         <a class="btn ghost" href="resources.html">Find Support Resources</a>
                         <a class="btn ghost" href="about.html">About Emotional Wellness</a>
+                    </div>
+                </section>
+
+                <section class="card manage-data">
+                    <h4>Manage Your Data</h4>
+                    <p class="muted">Export a copy of your local entries or import a backup (this only affects your
+                        browser).</p>
+                    <div class="actions">
+                        <button id="exportData" class="btn">Export Data</button>
+                        <label for="importData" class="btn ghost" style="display:inline-block;">
+                            Import
+                            <input id="importData" type="file" accept="application/json" style="display:none">
+                        </label>
                     </div>
                 </section>
 
@@ -147,6 +160,8 @@
             </div>
         </div>
     </div>
+    <!-- Toast notifications -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 </body>
 
 </html>
