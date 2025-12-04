@@ -9,98 +9,128 @@
 </head>
 
 <body>
-    <header class="site-header" role="banner">
-        <div class="container header-inner">
-            <h1 class="site-title">PeerSupportSite</h1>
-            <nav aria-label="Main navigation">
-                <a href="index.html">Home</a>
-                <a href="about.html">About</a>
-                <a href="resources.html">Resources</a>
-            </nav>
-            <div class="header-actions">
-                <button id="breathBtn" class="btn ghost" aria-controls="breathModal">Breathing</button>
-                <button id="themeToggle" class="btn" aria-pressed="false">Dark</button>
-            </div>
-        </div>
-    </header>
-
     <main class="container main" id="main">
-        <section class="hero">
-            <h2>Welcome — a calm, supportive place to reflect</h2>
-            <p class="lead">Take a moment to ground yourself. Choose how you feel below and explore simple wellbeing
-                tips.</p>
-        </section>
-
-        <section class="card mood-card" aria-labelledby="moodLabel">
-            <h3 id="moodLabel">How are you feeling right now?</h3>
-            <div class="mood-options" id="moodOptions" role="radiogroup" aria-label="Mood selector">
-                <button class="mood" data-mood="calm">Calm</button>
-                <button class="mood" data-mood="sad">Sad</button>
-                <button class="mood" data-mood="anxious">Anxious</button>
-                <button class="mood" data-mood="stressed">Stressed</button>
-                <button class="mood" data-mood="neutral">Neutral</button>
-            </div>
-            <div id="moodMessage" class="mood-message" aria-live="polite"></div>
-            <div class="journal">
-                <label for="journalInput">Write a short note (optional)</label>
-                <textarea id="journalInput" rows="3" placeholder="A sentence or two..."
-                    aria-label="Journal entry"></textarea>
-                <div class="journal-actions">
-                    <button id="saveEntry" class="btn">Save Entry</button>
-                    <button id="clearHistory" class="btn ghost">Clear History</button>
+        <!-- Professional hero section (clean healthcare style) -->
+        <section class="hero hero-pro">
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <h2>Care. Support. Listening.</h2>
+                    <p class="lead">PeerSupportSite is a calm, private space for students to reflect, learn coping
+                        skills,
+                        and find campus resources when they need them.</p>
+                    <div class="hero-ctas">
+                        <a class="btn" href="#mood">Reflect Now</a>
+                        <a class="btn ghost" href="resources.html">Find Support</a>
+                    </div>
                 </div>
-                <h4>Recent entries</h4>
-                <ul id="moodHistory" class="history-list" aria-live="polite"></ul>
+                <div class="hero-media" aria-hidden="true">
+                    <!-- subtle illustration / placeholder -->
+                    <div class="illustration">🫶</div>
+                </div>
             </div>
         </section>
 
-        <section class="card tips-card" id="tipsCard">
-            <h3>Wellbeing Tips</h3>
-            <p>Small practices can make a difference. Click the button to reveal evidence-based tips.</p>
-            <button id="showTips" class="btn">View Wellbeing Tips</button>
-            <ul id="tipsList" class="tips-list" hidden></ul>
-        </section>
+        <!-- two-column content: left main, right highlights -->
+        <div class="grid">
+            <div class="col main-col">
+                <section id="mood" class="card mood-card" aria-labelledby="moodLabel">
+                    <h3 id="moodLabel">How are you feeling right now?</h3>
+                    <div class="mood-options" id="moodOptions" role="radiogroup" aria-label="Mood selector">
+                        <button class="mood" data-mood="calm">Calm</button>
+                        <button class="mood" data-mood="sad">Sad</button>
+                        <button class="mood" data-mood="anxious">Anxious</button>
+                        <button class="mood" data-mood="stressed">Stressed</button>
+                        <button class="mood" data-mood="neutral">Neutral</button>
+                    </div>
+                    <div id="moodMessage" class="mood-message" aria-live="polite"></div>
+                    <div class="journal">
+                        <label for="journalInput">Write a short note (optional)</label>
+                        <textarea id="journalInput" rows="3" placeholder="A sentence or two..."
+                            aria-label="Journal entry"></textarea>
+                        <div class="journal-actions">
+                            <button id="saveEntry" class="btn">Save Entry</button>
+                            <button id="clearHistory" class="btn ghost">Clear History</button>
+                        </div>
+                        <h4>Recent entries</h4>
+                        <ul id="moodHistory" class="history-list" aria-live="polite"></ul>
+                    </div>
+                </section>
 
-        <section class="card quick-links">
-            <h3>Quick Actions</h3>
-            <div class="actions">
-                <a class="btn ghost" href="resources.html">Find Support Resources</a>
-                <a class="btn ghost" href="about.html">About Emotional Wellness</a>
+                <section class="card testimonials-card">
+                    <h3>Student Stories</h3>
+                    <p class="lead">Short testimonials from students who found this space helpful.</p>
+                    <ul id="testimonialsList" class="testimonials-list" aria-live="polite"></ul>
+                    <form id="testimonialForm" class="small-form" aria-label="Add a testimonial">
+                        <input id="testName" type="text" placeholder="Your name (optional)" aria-label="Name">
+                        <textarea id="testText" rows="3" placeholder="How did this site help you?" maxlength="600"
+                            aria-label="Testimonial"></textarea>
+                        <div class="form-actions">
+                            <button id="addTestimonial" class="btn">Share Story</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="card blog-card">
+                    <h3>Encouraging Quotes</h3>
+                    <p class="lead">Add a short encouraging message to inspire other students.</p>
+                    <ul id="quotesList" class="quotes-list" aria-live="polite"></ul>
+                    <form id="quoteForm" class="small-form" aria-label="Add a quote">
+                        <input id="quoteName" type="text" placeholder="Name (optional)" aria-label="Name">
+                        <input id="quoteText" type="text" placeholder="Write an encouraging quote (max 140 chars)"
+                            maxlength="140" aria-label="Quote">
+                        <div class="form-actions">
+                            <button id="addQuote" class="btn">Post Quote</button>
+                        </div>
+                    </form>
+                </section>
             </div>
-        </section>
 
-        <section class="card testimonials-card">
-            <h3>Student Stories</h3>
-            <p class="lead">Short testimonials from students who found this space helpful.</p>
-            <ul id="testimonialsList" class="testimonials-list" aria-live="polite"></ul>
-            <form id="testimonialForm" class="small-form" aria-label="Add a testimonial">
-                <input id="testName" type="text" placeholder="Your name (optional)" aria-label="Name">
-                <textarea id="testText" rows="3" placeholder="How did this site help you?" maxlength="600"
-                    aria-label="Testimonial"></textarea>
-                <div class="form-actions">
-                    <button id="addTestimonial" class="btn">Share Story</button>
-                </div>
-            </form>
-        </section>
+            <aside class="col side-col">
+                <section class="card tips-card" id="tipsCard">
+                    <h4>Wellbeing Tip</h4>
+                    <p>Small practices can make a difference. Click the button to reveal a short tip.</p>
+                    <button id="showTips" class="btn">View Wellbeing Tips</button>
+                    <ul id="tipsList" class="tips-list" hidden></ul>
+                </section>
 
-        <section class="card blog-card">
-            <h3>Encouraging Quotes</h3>
-            <p class="lead">Add a short encouraging message to inspire other students.</p>
-            <ul id="quotesList" class="quotes-list" aria-live="polite"></ul>
-            <form id="quoteForm" class="small-form" aria-label="Add a quote">
-                <input id="quoteName" type="text" placeholder="Name (optional)" aria-label="Name">
-                <input id="quoteText" type="text" placeholder="Write an encouraging quote (max 140 chars)"
-                    maxlength="140" aria-label="Quote">
-                <div class="form-actions">
-                    <button id="addQuote" class="btn">Post Quote</button>
-                </div>
-            </form>
-        </section>
+                <section class="card quick-links">
+                    <h4>Quick Actions</h4>
+                    <div class="actions">
+                        <a class="btn ghost" href="resources.html">Find Support Resources</a>
+                        <a class="btn ghost" href="about.html">About Emotional Wellness</a>
+                    </div>
+                </section>
 
-        <footer class="site-footer">
+                <section class="card contact-card">
+                    <h4>Need immediate help?</h4>
+                    <p class="muted">If you are in crisis, contact local emergency services or your campus counselling
+                        centre.</p>
+                    <a class="btn" href="resources.html">View Contacts</a>
+                </section>
+            </aside>
+        </div>
+
+        <footer class="site-footer card">
             <p>Not a replacement for professional care. If you are in crisis, contact local emergency services or campus
                 counselling immediately.</p>
         </footer>
+    </main>
+    <p class="lead">Add a short encouraging message to inspire other students.</p>
+    <ul id="quotesList" class="quotes-list" aria-live="polite"></ul>
+    <form id="quoteForm" class="small-form" aria-label="Add a quote">
+        <input id="quoteName" type="text" placeholder="Name (optional)" aria-label="Name">
+        <input id="quoteText" type="text" placeholder="Write an encouraging quote (max 140 chars)" maxlength="140"
+            aria-label="Quote">
+        <div class="form-actions">
+            <button id="addQuote" class="btn">Post Quote</button>
+        </div>
+    </form>
+    </section>
+
+    <footer class="site-footer">
+        <p>Not a replacement for professional care. If you are in crisis, contact local emergency services or campus
+            counselling immediately.</p>
+    </footer>
     </main>
 
     <script src="js/app.js" defer></script>
